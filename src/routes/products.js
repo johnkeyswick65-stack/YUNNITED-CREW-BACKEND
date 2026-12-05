@@ -129,13 +129,22 @@ router.post('/', auth, admin, async (req, res, next) => {
 // PUT /api/products/:id — atualiza
 router.put('/:id', auth, admin, async (req, res, next) => {
   try {
-    const allowed = ['name', 'price', 'category', 'stock', 'image', 'description', 'active'];
+    const allowed = ['name', 'price', 'category', 'stock', 'image', 'description', 'active', 'whatsappConfig'];
     const patch = {};
     allowed.forEach((k) => { if (req.body[k] !== undefined) patch[k] = req.body[k]; });
     if (patch.price != null) patch.price = Number(patch.price);
     if (patch.stock != null) patch.stock = Number(patch.stock);
     if (patch.name) patch.name = patch.name.trim();
     if (patch.description) patch.description = patch.description.trim();
+    if (patch.whatsappConfig !== undefined) {
+      const config = patch.whatsappConfig || {};
+      const mode = config.mode === 'custom' ? 'custom' : 'company';
+      const phone = String(config.phone || '').replace(/\D/g, '');
+      if (mode === 'custom' && (phone.length < 8 || phone.length > 15)) {
+        return res.status(400).json({ success: false, message: 'Introduz um número válido com indicativo do país.' });
+      }
+      patch.whatsappConfig = { mode, phone: mode === 'custom' ? phone : '' };
+    }
 
     const product = await Product.findByIdAndUpdate(req.params.id, patch, {
       new: true,

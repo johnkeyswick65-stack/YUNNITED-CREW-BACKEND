@@ -8,6 +8,10 @@ const productSchema = new mongoose.Schema({
   image: { type: String, default: '' },
   images: { type: [String], default: [] },
   description: { type: String, default: '', maxlength: 2000 },
+  whatsappConfig: {
+    mode: { type: String, enum: ['company', 'custom'], default: 'company' },
+    phone: { type: String, default: '' }
+  },
   active: { type: Boolean, default: true },
   status: { type: String, enum: ['draft', 'published'], default: 'published', index: true },
 }, { timestamps: true });

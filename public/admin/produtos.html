@@ -258,6 +258,20 @@
           <label>Descrição</label>
           <textarea id="eDescription" maxlength="2000"></textarea>
         </div>
+        <div class="full">
+          <div style="border:1px solid #444;padding:14px;border-radius:10px;margin-top:8px;">
+            <h3 style="margin:0 0 12px;">Configuração de WhatsApp</h3>
+            <label for="eWhatsappMode">Número para receber pedidos</label>
+            <select id="eWhatsappMode">
+              <option value="company">WhatsApp da empresa (+258 85 617 8099)</option>
+              <option value="custom">Usar número personalizado</option>
+            </select>
+            <div id="eWhatsappPhoneWrap" style="display:none;margin-top:10px;">
+              <label for="eWhatsappPhone">Número personalizado com indicativo do país</label>
+              <input type="tel" id="eWhatsappPhone" inputmode="numeric" placeholder="Ex.: 258841234567">
+            </div>
+          </div>
+        </div>
       </div>
       <p id="editorMsg" style="min-height:20px;font-size:13px;color:#c5c5cc;margin:10px 0;"></p>
       <div class="row">
@@ -415,6 +429,14 @@ function resetForm() {
 
 $('cancelBtn').addEventListener('click', resetForm);
 
+function atualizarCampoWhatsapp() {
+  const personalizado = $('eWhatsappMode').value === 'custom';
+  $('eWhatsappPhoneWrap').style.display = personalizado ? 'block' : 'none';
+  $('eWhatsappPhone').required = personalizado;
+}
+
+$('eWhatsappMode').addEventListener('change', atualizarCampoWhatsapp);
+
 function openEditor(id, items) {
   const p = items.find(x => String(x.id) === String(id));
   if (!p) return;
@@ -424,6 +446,10 @@ function openEditor(id, items) {
   $('eCategory').value = p.category;
   $('eStock').value = p.stock;
   $('eDescription').value = p.description || '';
+  const whatsappConfig = p.whatsappConfig || {};
+  $('eWhatsappMode').value = whatsappConfig.mode === 'custom' ? 'custom' : 'company';
+  $('eWhatsappPhone').value = whatsappConfig.phone || '';
+  atualizarCampoWhatsapp();
   $('eImage').value = '';
   $('editorMsg').textContent = '';
   $('editorOverlay').classList.add('open');
@@ -449,6 +475,12 @@ $('editorForm').addEventListener('submit', async (e) => {
       category: $('eCategory').value,
       stock: Number($('eStock').value) || 0,
       description: $('eDescription').value.trim(),
+    };
+    patch.whatsappConfig = {
+      mode: $('eWhatsappMode').value,
+      phone: $('eWhatsappMode').value === 'custom'
+        ? $('eWhatsappPhone').value.replace(/\D/g, '')
+        : ''
     };
     if (url) patch.imageUrl = url;
     await api.updateProduct(id, patch);
